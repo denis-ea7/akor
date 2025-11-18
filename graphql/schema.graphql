@@ -1,0 +1,73 @@
+"A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
+scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+type Query {
+    me: ViewerPayload @middleware(checks: ["jwt.auth"]) @field(resolver: "App\\GraphQL\\Queries\\ViewerQuery@me")
+}
+
+type Mutation {
+    login(input: LoginInput!): AuthPayload! @field(resolver: "App\\GraphQL\\Mutations\\AuthMutator@login")
+    inviteOrganization(input: InviteOrganizationInput!): InvitationPayload!
+        @middleware(checks: ["jwt.auth"])
+        @field(resolver: "App\\GraphQL\\Mutations\\OrganizationMutator@inviteOrganization")
+    inviteUser(input: InviteUserInput!): InvitationPayload!
+        @middleware(checks: ["jwt.auth"])
+        @field(resolver: "App\\GraphQL\\Mutations\\OrganizationMutator@inviteUser")
+    activateUser(input: ActivateUserInput!): ActivationPayload!
+        @field(resolver: "App\\GraphQL\\Mutations\\ActivationMutator@activateUser")
+}
+
+input LoginInput {
+    email: String!
+    password: String!
+}
+
+type AuthPayload {
+    token: String!
+    userId: ID!
+    organizations: [OrganizationAccess!]!
+}
+
+type OrganizationAccess {
+    companyId: ID!
+    companyName: String!
+    roleIds: [ID!]!
+}
+
+type ViewerPayload {
+    userId: ID!
+    email: String!
+    firstName: String
+    lastName: String
+    organizations: [OrganizationAccess!]!
+}
+
+input InviteOrganizationInput {
+    ownerEmail: String!
+    companyName: String!
+}
+
+input InviteUserInput {
+    email: String!
+    companyId: ID!
+    roleIds: [ID!]!
+}
+
+type InvitationPayload {
+    invitationId: ID!
+    invitationToken: String!
+    expiresAt: DateTime!
+}
+
+input ActivateUserInput {
+    email: String!
+    firstName: String!
+    lastName: String!
+    password: String!
+    token: String!
+}
+
+type ActivationPayload {
+    success: Boolean!
+    message: String!
+}
